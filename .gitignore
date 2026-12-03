@@ -1,0 +1,9 @@
+/target
+**/*.rs.bk
+*.pdb
+*.db
+*.db-wal
+*.db-shm
+/delete/
+/.env
+/.env.*

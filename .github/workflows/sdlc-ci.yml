@@ -1,0 +1,100 @@
+# sdlc-ci — Standard tier
+# Copied by /setup-sdlc to .github/workflows/sdlc-ci.yml.
+#
+# Language-agnostic security gates (secrets, dependency CVEs, SAST) run as-is.
+# The lint-test job is a placeholder: it FAILS until you replace the commands
+# marked SETUP with the ones for the stack pinned in design.md (Phase 1), including
+# the locked acceptance suite from Phase 1.5.
+#
+# CI only blocks a merge when its jobs are required status checks:
+# Settings → Rules → Rulesets (or Branches) → on main, require a pull request
+# and require these checks: secrets, dependencies, sast, lint-test.
+#
+# Third-party actions are pinned to a commit SHA (tag in the comment).
+# .github/dependabot.yml keeps the pins up to date.
+
+name: sdlc-ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sdlc-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Scans the commits in this PR / push. Fails on verified or unknown secrets.
+      - uses: trufflesecurity/trufflehog@e76dff8a7e57d6df0c60ad8cbf5d5cba505a8fc9 # v3.99.2
+        with:
+          version: 3.99.2
+          extra_args: --results=verified,unknown
+
+  dependencies:
+    name: dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Scans every lockfile it finds against the OSV database; fails on any known vulnerability.
+      # --allow-no-lockfiles keeps the job green before the first dependency is added.
+      # Standard allows an accepted CVE: add it to osv-scanner.toml (next to the lockfile)
+      # under [[IgnoredVulns]] with id, ignoreUntil, and reason.
+      - uses: google/osv-scanner-action/osv-scanner-action@b1d267aea5211fa648d9d442fa64b90dbdcbdd36 # v2.7.0
+        with:
+          scan-args: |-
+            --allow-no-lockfiles
+            --recursive
+            ./
+
+  sast:
+    name: sast
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Fails on ERROR-severity findings (high-confidence vulnerabilities).
+      - run: >-
+          pipx run --spec semgrep==1.181.0 semgrep scan
+          --config p/default
+          --severity ERROR
+          --error
+          --metrics=off
+
+  lint-test:
+    name: lint-test
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # SETUP: add the toolchain step for the pinned stack here, pinned to a SHA
+      # (e.g. dtolnay/rust-toolchain), then install dependencies.
+      - name: Lint
+        # SETUP: replace with `cargo clippy --workspace --all-targets -- -D warnings`.
+        run: echo "::error::Lint command not configured in sdlc-ci.yml (see SETUP)" && exit 1
+      - name: Unit tests
+        # SETUP: replace with `cargo test --workspace --lib`.
+        run: echo "::error::Test command not configured in sdlc-ci.yml (see SETUP)" && exit 1
+      - name: Acceptance tests
+        # SETUP: replace with the command that runs the locked acceptance suite (tests/acceptance/),
+        # excluding tests/acceptance/smoke/ — the smoke E2E tests run against staging in Phase 4.
+        run: echo "::error::Acceptance test command not configured in sdlc-ci.yml (see SETUP)" && exit 1

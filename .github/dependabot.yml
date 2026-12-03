@@ -1,0 +1,12 @@
+# Copied by /setup-sdlc to .github/dependabot.yml (Standard and Regulated).
+# Keeps the SHA-pinned actions in .github/workflows/ up to date.
+# SETUP: once the stack is pinned, add an entry for its package ecosystem
+# (cargo) so dependency security updates arrive as PRs.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # wait a week after a release before proposing it
