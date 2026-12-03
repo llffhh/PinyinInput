@@ -77,10 +77,15 @@ fn exe_path(name: &str) -> PathBuf {
 }
 
 fn current_user_sid() -> String {
-    let out = Command::new("whoami")
+    let whoami_path = env::var_os("SystemRoot")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(r"C:\Windows"))
+        .join("System32")
+        .join("whoami.exe");
+    let out = Command::new(&whoami_path)
         .args(["/user", "/fo", "csv", "/nh"])
         .output()
-        .expect("run whoami /user");
+        .expect("run Windows System32 whoami.exe /user");
     assert!(out.status.success(), "whoami /user failed");
     let stdout = String::from_utf8_lossy(&out.stdout);
     let line = stdout.trim();
@@ -160,6 +165,7 @@ impl SmokeEnv {
     fn spawn_server(&self) -> ServerGuard {
         let child = Command::new(exe_path("pinyin_server"))
             .env("PROGRAMFILES", &self.program_files)
+            .env("ProgramW6432", &self.program_files)
             .env("LOCALAPPDATA", &self.local_appdata)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
@@ -179,6 +185,7 @@ impl SmokeEnv {
     fn ctl_command(&self) -> Command {
         let mut cmd = Command::new(exe_path("pinyin_ctl"));
         cmd.env("PROGRAMFILES", &self.program_files)
+            .env("ProgramW6432", &self.program_files)
             .env("LOCALAPPDATA", &self.local_appdata);
         cmd
     }
