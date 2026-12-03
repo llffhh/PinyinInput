@@ -1,0 +1,18 @@
+[package]
+name = "pinyin_server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+pinyin_engine = { workspace = true }
+pinyin_protocol = { workspace = true }
+pinyin_store = { workspace = true }
+tracing = { workspace = true }
+tracing-appender = { workspace = true }
+tracing-subscriber = { workspace = true }
+windows = { workspace = true }
+windows-core = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

@@ -86,15 +86,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # SETUP: add the toolchain step for the pinned stack here, pinned to a SHA
-      # (e.g. dtolnay/rust-toolchain), then install dependencies.
-      - name: Lint
-        # SETUP: replace with `cargo clippy --workspace --all-targets -- -D warnings`.
-        run: echo "::error::Lint command not configured in sdlc-ci.yml (see SETUP)" && exit 1
+      - name: Install Rust toolchain (pinned 1.100.1)
+        run: rustup toolchain install 1.100.1 --component clippy --target x86_64-pc-windows-msvc --target i686-pc-windows-msvc
+      - name: Lint (x64 workspace & i686 TSF DLL)
+        run: |
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo clippy -p pinyin_tsf --target i686-pc-windows-msvc -- -D warnings
+      - name: Dual-arch TSF DLL build
+        run: |
+          cargo build -p pinyin_tsf --target x86_64-pc-windows-msvc
+          cargo build -p pinyin_tsf --target i686-pc-windows-msvc
       - name: Unit tests
-        # SETUP: replace with `cargo test --workspace --lib`.
-        run: echo "::error::Test command not configured in sdlc-ci.yml (see SETUP)" && exit 1
-      - name: Acceptance tests
-        # SETUP: replace with the command that runs the locked acceptance suite (tests/acceptance/),
-        # excluding tests/acceptance/smoke/ — the smoke E2E tests run against staging in Phase 4.
-        run: echo "::error::Acceptance test command not configured in sdlc-ci.yml (see SETUP)" && exit 1
+        run: cargo test --workspace --lib --bins
+      - name: Acceptance tests (locked non-smoke suite)
+        run: cargo test --test acceptance

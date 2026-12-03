@@ -712,7 +712,7 @@ Every fallible operation MUST return one of these exact 12 categories (`E-01`–
 
 | Layer | Technology / Crate | Pinned Version | Notes |
 |---|---|---|---|
-| **Language & Toolchain** | Rust (Edition `2021`) | `rust 1.85.0` (`rust-toolchain.toml`) | Targets: `x86_64-pc-windows-msvc` and `i686-pc-windows-msvc` |
+| **Language & Toolchain** | Rust (Edition `2021`) | `rust 1.100.1` (`rust-toolchain.toml`) | Targets: `x86_64-pc-windows-msvc` and `i686-pc-windows-msvc` |
 | **Native Linker & SDK** | MSVC Build Tools 2022 + Windows 11 SDK | VS 2022 Build Tools + SDK `10.0.26100.0` | Verified installed on Windows 11 host |
 | **Win32 / COM / TSF / Direct2D** | `windows`, `windows-core` | `windows 0.58.0`, `windows-core 0.58.0` | Official Microsoft Rust bindings (MIT / Apache-2.0) |
 | **IPC Framing & Serialization** | Windows Named Pipes + `postcard`, `serde`, `serde_json` | `postcard 1.1.1`, `serde 1.0.217`, `serde_json 1.0.138` | `postcard` for `<= 64 KiB` binary IPC; `serde_json` for `pinyin_ctl status --json` |
@@ -736,14 +736,14 @@ Every fallible operation MUST return one of these exact 12 categories (`E-01`–
 flowchart LR
     subgraph HostZone["Host Application Process (64-bit / 32-bit / Elevated / UWP AppContainer)"]
         HostApp["Host App + Windows TSF Manager · Win11 SDK 10.0.26100.0"]
-        TsfDll["pinyin_tsf DLL · Rust 1.85.0 · windows 0.58.0 · x64/x86 COM"]
+        TsfDll["pinyin_tsf DLL · Rust 1.100.1 · windows 0.58.0 · x64/x86 COM"]
     end
 
     subgraph UserZone["Per-User Unprivileged Session (Medium Integrity — NEVER Admin)"]
         Pipe["Per-User Named Pipe · DACL+SACL · postcard 1.1.1"]
-        Server["pinyin_server.exe · Rust 1.85.0 · Win32/Direct2D Host"]
-        Engine["pinyin_engine · Rust 1.85.0 · fst 0.4.7 · Viterbi/Fuzzy/OpenCC"]
-        Store["pinyin_store · Rust 1.85.0 · rusqlite 0.32.1 (SQLite 3.46.1)"]
+        Server["pinyin_server.exe · Rust 1.100.1 · Win32/Direct2D Host"]
+        Engine["pinyin_engine · Rust 1.100.1 · fst 0.4.7 · Viterbi/Fuzzy/OpenCC"]
+        Store["pinyin_store · Rust 1.100.1 · rusqlite 0.32.1 (SQLite 3.46.1)"]
         UiBar["Candidate Bar Window · Win32 Layered + Direct2D"]
         CtlUser["pinyin_ctl.exe (Settings/Status/Import) · clap 4.5.29"]
     end
@@ -761,7 +761,7 @@ flowchart LR
 
     subgraph BuildZone["Offline Build Pipeline (Developer / CI Only)"]
         RawDict["rime-pinyin-simp + OpenCC 1.1.9 (Apache-2.0)"]
-        LexBuild["lexicon_build CLI · Rust 1.85.0"]
+        LexBuild["lexicon_build CLI · Rust 1.100.1"]
     end
 
     HostApp <-->|"C-01: TSF Key/Composition/Caret"| TsfDll

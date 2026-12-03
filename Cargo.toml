@@ -1,0 +1,111 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/pinyin_protocol",
+    "crates/pinyin_store",
+    "crates/pinyin_engine",
+    "crates/lexicon_build",
+    "crates/pinyin_server",
+    "crates/pinyin_tsf",
+    "crates/pinyin_ctl",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+# Win32 / COM / TSF / Direct2D (NEVER enable Win32_Networking_WinHttp or Win32_Networking_WinInet per INV-08)
+windows = { version = "0.58.0", features = [
+    "implement",
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Pipes",
+    "Win32_System_IO",
+    "Win32_System_Threading",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemServices",
+    "Win32_UI_TextServices",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Controls",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Shell",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Dxgi_Common",
+] }
+windows-core = "0.58.0"
+
+# IPC Framing & Serialization
+postcard = { version = "1.1.1", features = ["use-std"] }
+serde = { version = "1.0.217", features = ["derive"] }
+serde_json = "1.0.138"
+
+# Immutable Base Lexicon
+fst = "0.4.7"
+memmap2 = "0.9.5"
+sha2 = "0.10.8"
+
+# Local User Lexicon Datastore
+rusqlite = { version = "0.32.1", features = ["bundled"] }
+
+# Config, Flags, CLI & Text
+toml = "0.8.19"
+bitflags = { version = "2.8.0", features = ["serde"] }
+clap = { version = "4.5.29", features = ["derive"] }
+thiserror = "2.0.11"
+unicode-normalization = "0.1.24"
+
+# Observability
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3.19", features = ["fmt", "env-filter"] }
+tracing-appender = "0.2.3"
+
+# Testing
+proptest = "1.6.0"
+tempfile = "3.16.0"
+
+# Internal workspace crates
+pinyin_protocol = { path = "crates/pinyin_protocol" }
+pinyin_store = { path = "crates/pinyin_store" }
+pinyin_engine = { path = "crates/pinyin_engine" }
+pinyin_server = { path = "crates/pinyin_server" }
+pinyin_tsf = { path = "crates/pinyin_tsf" }
+pinyin_ctl = { path = "crates/pinyin_ctl" }
+
+[package]
+name = "pinyin-input"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+autobins = false
+autotests = false
+
+[dev-dependencies]
+pinyin_protocol = { workspace = true }
+pinyin_store = { workspace = true }
+pinyin_engine = { workspace = true }
+pinyin_server = { workspace = true }
+pinyin_tsf = { workspace = true }
+pinyin_ctl = { workspace = true }
+proptest = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+toml = { workspace = true }
+
+[[test]]
+name = "acceptance"
+path = "tests/acceptance/main.rs"
+
+[[test]]
+name = "smoke"
+path = "tests/acceptance/smoke/main.rs"
