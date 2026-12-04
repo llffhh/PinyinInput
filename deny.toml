@@ -1,0 +1,55 @@
+# Supply-chain and offline policy for PinyinInput (INV-08).
+# Enforced by cargo-deny 0.16.4.
+
+[graph]
+targets = [
+    "x86_64-pc-windows-msvc",
+    "i686-pc-windows-msvc",
+]
+all-features = false
+no-default-features = false
+
+[advisories]
+ignore = []
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "Zlib",
+    "CC0-1.0",
+]
+confidence-threshold = 0.8
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+highlight = "all"
+deny = [
+    { crate = "reqwest", reason = "INV-08: 100% offline IME — network crates are strictly banned" },
+    { crate = "hyper", reason = "INV-08: 100% offline IME — network crates are strictly banned" },
+    { crate = "ureq", reason = "INV-08: 100% offline IME — network crates are strictly banned" },
+    { crate = "tokio", reason = "INV-08: 100% offline IME — async network runtime is strictly banned" },
+    { crate = "surf", reason = "INV-08: 100% offline IME — network crates are strictly banned" },
+    { crate = "isahc", reason = "INV-08: 100% offline IME — network crates are strictly banned" },
+    { crate = "attohttpc", reason = "INV-08: 100% offline IME — network crates are strictly banned" },
+    { crate = "curl", reason = "INV-08: 100% offline IME — network crates are strictly banned" },
+    { crate = "h2", reason = "INV-08: 100% offline IME — network crates are strictly banned" },
+    { crate = "rustls", reason = "INV-08: 100% offline IME — network TLS stack is strictly banned" },
+    { crate = "native-tls", reason = "INV-08: 100% offline IME — network TLS stack is strictly banned" },
+    { crate = "openssl", reason = "INV-08: 100% offline IME — network TLS stack is strictly banned" },
+    { crate = "async-std", reason = "INV-08: 100% offline IME — async network runtime is strictly banned" },
+    { crate = "mio", reason = "INV-08: 100% offline IME — network I/O crate is strictly banned" },
+    { crate = "socket2", reason = "INV-08: 100% offline IME — network socket crate is strictly banned" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

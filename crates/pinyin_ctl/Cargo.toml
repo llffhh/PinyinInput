@@ -1,0 +1,19 @@
+[package]
+name = "pinyin_ctl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+clap = { workspace = true }
+pinyin_engine = { workspace = true }
+pinyin_protocol = { workspace = true }
+pinyin_store = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+windows = { workspace = true }
+windows-core = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

@@ -1,0 +1,19 @@
+[package]
+name = "pinyin_engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fst = { workspace = true }
+memmap2 = { workspace = true }
+pinyin_protocol = { workspace = true }
+pinyin_store = { workspace = true }
+postcard = { workspace = true }
+serde = { workspace = true }
+sha2 = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+tempfile = { workspace = true }
